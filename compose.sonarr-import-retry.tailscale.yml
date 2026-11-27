@@ -1,0 +1,10 @@
+services:
+  sonarr-import-retry:
+    network_mode: service:tailscale
+    networks: !reset []
+    ports: !reset []
+    depends_on:
+      tailscale:
+        condition: service_started
+    environment:
+      SONARR_URL: http://127.0.0.1:8989

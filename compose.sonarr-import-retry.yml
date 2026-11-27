@@ -1,0 +1,30 @@
+services:
+  sonarr-import-retry:
+    profiles: ["sonarr-import-retry"]
+    image: python:3.12-alpine
+    container_name: ${STACK_NAME:-portable-media-stack}_sonarr-import-retry
+    restart: ${RESTART_POLICY:-unless-stopped}
+    networks:
+      - media
+      - egress
+    depends_on:
+      sonarr:
+        condition: service_started
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      SONARR_URL: http://sonarr:8989
+      SONARR_CONFIG_XML: /sonarr-config/config.xml
+      DOWNLOAD_ROOT: /downloads
+      STATE_PATH: /state/state.json
+      INTERVAL_SECONDS: ${SONARR_IMPORT_RETRY_INTERVAL_SECONDS:-180}
+      SETTLE_SECONDS: ${SONARR_IMPORT_RETRY_SETTLE_SECONDS:-180}
+      MAX_DOWNLOADS_PER_RUN: ${SONARR_IMPORT_RETRY_MAX_DOWNLOADS_PER_RUN:-3}
+      AUTO_IMPORT: ${SONARR_IMPORT_RETRY_AUTO_IMPORT:-false}
+      CLEAR_VERIFIED_QUEUE: ${SONARR_IMPORT_RETRY_CLEAR_VERIFIED_QUEUE:-false}
+      COMMAND_TIMEOUT_SECONDS: ${SONARR_IMPORT_RETRY_COMMAND_TIMEOUT_SECONDS:-180}
+    volumes:
+      - ${SONARR_CONFIG:-./config/sonarr}:/sonarr-config:ro
+      - ${DOWNLOADS_PATH:-/srv/downloads}:/downloads:ro
+      - ./sonarr-import-retry:/app:ro
+      - ${SONARR_IMPORT_RETRY_STATE:-./config/sonarr-import-retry-state}:/state
+    command: ["python3", "/app/retry_worker.py"]

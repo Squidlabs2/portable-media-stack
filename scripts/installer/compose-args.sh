@@ -34,12 +34,22 @@ build_compose_args() {
       ;;
   esac
 
+  if [ "${ENABLE_SONARR_IMPORT_RETRY:-false}" = "true" ]; then
+    COMPOSE_FILES+=(-f compose.sonarr-import-retry.yml)
+    if [ "${MODE:-tailnet-only}" = "tailscale-funnel" ]; then
+      COMPOSE_FILES+=(-f compose.sonarr-import-retry.tailscale.yml)
+    fi
+  fi
+
   PROFILES=()
   if [ "${ENABLE_SABNZBD:-true}" = "true" ]; then
     PROFILES+=(--profile sabnzbd)
   fi
   if [ "${ENABLE_NZBDAV:-false}" = "true" ]; then
     PROFILES+=(--profile nzbdav)
+  fi
+  if [ "${ENABLE_SONARR_IMPORT_RETRY:-false}" = "true" ]; then
+    PROFILES+=(--profile sonarr-import-retry)
   fi
   if [ "${ENABLE_SEERR:-false}" = "true" ]; then
     PROFILES+=(--profile seerr)

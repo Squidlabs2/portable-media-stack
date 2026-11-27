@@ -21,6 +21,14 @@ prepare_seerr_config() {
   chown "${PUID:-1000}:${PGID:-1000}" "$seerr_config" 2>/dev/null || true
 }
 
+prepare_sonarr_import_retry_state() {
+  [ "${ENABLE_SONARR_IMPORT_RETRY:-false}" = "true" ] || return 0
+  local state_dir
+  state_dir="${SONARR_IMPORT_RETRY_STATE:-./config/sonarr-import-retry-state}"
+  mkdir -p "$state_dir"
+  chown "${PUID:-1000}:${PGID:-1000}" "$state_dir" 2>/dev/null || true
+}
+
 # shellcheck disable=SC1091
 source ./scripts/installer/compose-args.sh
 build_compose_args
@@ -31,6 +39,7 @@ if funnel_path_mode_enabled; then
 fi
 
 prepare_seerr_config
+prepare_sonarr_import_retry_state
 
 docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" pull
 docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" up -d

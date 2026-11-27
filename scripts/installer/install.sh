@@ -114,6 +114,14 @@ prepare_seerr_config() {
   chown "${PUID:-1000}:${PGID:-1000}" "$seerr_config" 2>/dev/null || true
 }
 
+prepare_sonarr_import_retry_state() {
+  [ "${ENABLE_SONARR_IMPORT_RETRY:-false}" = "true" ] || return 0
+  local state_dir
+  state_dir="${SONARR_IMPORT_RETRY_STATE:-./config/sonarr-import-retry-state}"
+  mkdir -p "$state_dir"
+  chown "${PUID:-1000}:${PGID:-1000}" "$state_dir" 2>/dev/null || true
+}
+
 prepare_generated_configs() {
   if funnel_path_mode_enabled; then
     ./scripts/ingress/write-seerr-subpath-nginx-config.sh
@@ -121,6 +129,7 @@ prepare_generated_configs() {
   fi
 
   prepare_seerr_config
+  prepare_sonarr_import_retry_state
 }
 
 recreate_seerr_web_if_needed() {
