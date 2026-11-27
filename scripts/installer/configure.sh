@@ -97,10 +97,11 @@ get_value() {
 }
 
 apply_path_defaults() {
-  local home_dir config_default downloads_default movies_default tv_default
+  local home_dir config_default downloads_default media_default movies_default tv_default
   home_dir="${HOME:-$ROOT_DIR}"
   config_default="$ROOT_DIR/config"
   downloads_default="$home_dir/downloads"
+  media_default="$home_dir/media"
   movies_default="$home_dir/media/movies"
   tv_default="$home_dir/media/tv"
 
@@ -109,6 +110,9 @@ apply_path_defaults() {
   fi
   if legacy_or_empty "$(get_value DOWNLOADS_PATH)" "/srv/downloads"; then
     set_kv DOWNLOADS_PATH "$downloads_default"
+  fi
+  if legacy_or_empty "$(get_value MEDIA_PATH)" "/srv/media"; then
+    set_kv MEDIA_PATH "$media_default"
   fi
   if legacy_or_empty "$(get_value MOVIES_PATH)" "/srv/media/movies"; then
     set_kv MOVIES_PATH "$movies_default"

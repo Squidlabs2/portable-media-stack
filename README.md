@@ -1,6 +1,6 @@
 # Portable Media Stack
 
-Portable Docker Compose stack for Jellyfin, Radarr, Sonarr, Prowlarr, Seerr, NZBDAV, and optional legacy SABnzbd.
+Portable Docker Compose stack for Jellyfin, Radarr, Sonarr, Prowlarr, Seerr, InfiniDysk, and optional legacy SABnzbd.
 
 Goals:
 - easy to deploy on multiple machines
@@ -83,7 +83,7 @@ On a brand-new install, the setup wizard starts with four simple choices:
 3. Portable custom-domain box using Cloudflare Tunnel.
 4. Full custom setup for every deployment and service option.
 
-The first three presets use NZBDAV and Seerr by default, keep legacy SABnzbd off, and leave bootstrap-data auto-apply off. Every preset keeps the host enrolled in Tailscale for SSH and private administration. The default public ingress exposes only Seerr through a root-level Tailscale Funnel URL; Radarr, Sonarr, Jellyfin, NZBDAV, and administration stay private. Run `./squid-media configure` later when you want to adjust every option.
+The first three presets use InfiniDysk and Seerr by default, keep legacy SABnzbd off, and leave bootstrap-data auto-apply off. Every preset keeps the host enrolled in Tailscale for SSH and private administration. The default public ingress exposes only Seerr through a root-level Tailscale Funnel URL; Radarr, Sonarr, Jellyfin, InfiniDysk, and administration stay private. Run `./squid-media configure` later when you want to adjust every option.
 
 Manual two-step fresh Debian flow:
 
@@ -175,7 +175,7 @@ The default public URL is:
 
 - `https://<device>.<tailnet>.ts.net/` -> Seerr on internal port `5055`
 
-Seerr must be served at `/`; do not proxy it under `/seerr`, because its frontend does not reliably support a URL base. The installer can still be reconfigured for an intentional custom/path-based Funnel layout, but that is not the default and should not expose Arr, Jellyfin, NZBDAV, or administration services casually.
+Seerr must be served at `/`; do not proxy it under `/seerr`, because its frontend does not reliably support a URL base. The installer can still be reconfigured for an intentional custom/path-based Funnel layout, but that is not the default and should not expose Arr, Jellyfin, InfiniDysk, or administration services casually.
 
 ## Traefik options
 
@@ -201,7 +201,7 @@ After the first install, use the repository-local CLI instead of remembering the
 
 ## Bootstrap data automation
 
-Bootstrap data seeds a fresh portable install with Prowlarr indexers/application links plus Radarr, Sonarr, and NZBDAV/SAB-compatible download-client settings. It contains credentials and must never be committed to Git.
+Bootstrap data seeds a fresh portable install with Prowlarr indexers/application links plus Radarr, Sonarr, and InfiniDysk/SAB-compatible download-client settings. It contains credentials and must never be committed to Git.
 
 Export the seed from the trusted source host once:
 
@@ -243,7 +243,8 @@ Each notification includes the host name, so all boxes can use the same topic. I
 - `compose.funnel-traefik.yml` - Traefik path-routing labels for Funnel mode
 - `compose.funnel-traefik-bundled.yml` - bundled Traefik service bound to a local high port for Funnel mode
 - `.env.example` - template for local `.env`
-- `docs/nzbdav.md` - NZBDAV-specific setup, privacy, and path notes
+- `docs/nzbdav.md` - InfiniDysk setup, migration, privacy, and path notes (legacy filename retained for compatibility)
+- `docs/infinidysk-migration.md` - compatibility boundary and safe existing-stack upgrade checklist
 - `docs/cloudflare-tunnel.md` - custom-domain Cloudflare Tunnel setup for portable boxes on uncontrolled networks
 - `scripts/README.md` - script map and stable entrypoints
 - `scripts/bootstrap.sh` - one-liner entrypoint
@@ -251,7 +252,7 @@ Each notification includes the host name, so all boxes can use the same topic. I
 - `scripts/install.sh`, `scripts/update.sh`, `scripts/configure.sh` - stable install/update/configure entrypoints
 - `scripts/installer/` - setup wizard, preflight, network setup, Compose resolution, and install/update implementations
 - `scripts/ingress/` - Funnel, Traefik, Seerr proxy, and Arr URL-base helpers
-- `scripts/services/` - SABnzbd and NZBDAV path helpers
+- `scripts/services/` - SABnzbd and InfiniDysk path helpers
 - `scripts/bootstrap-data/` - export, fetch, and apply tooling plus the Python implementation
 - `scripts/host/` - host-specific preparation implementations
 - `squid-media` - safe repository-local management CLI
@@ -267,7 +268,7 @@ Each notification includes the host name, so all boxes can use the same topic. I
 - Tailscale stays on the host; SSH and other host access remain independent of this stack.
 - For public Radarr/Sonarr exposure, use strong app credentials.
 - Tailscale Funnel uses your tailnet's `*.ts.net` naming, not your own custom public CNAMEs. Use `cloudflare-tunnel` for custom Cloudflare names like `ethan-tv.myallbox.com` when you do not control public IPs/routers.
-- With NZBDAV enabled, Sonarr and Radarr still use a SAB-compatible download-client integration, but the client host should be `nzbdav` on port `3000`.
+- With InfiniDysk enabled, Sonarr and Radarr still use a SAB-compatible download-client integration, but the client host remains `nzbdav` on port `3000` for compatibility.
 - Seerr is enabled by `ENABLE_SEERR=true`, stores config in `${SEERR_CONFIG}`, listens locally on `${SEERR_PORT:-5055}`, and is the recommended family-facing request UI.
 - Jellyfin Intel iGPU pass-through is opt-in with `ENABLE_JELLYFIN_INTEL_GPU=true`; leave it off on hosts without `/dev/dri`.
 - Sonarr's library root folder inside the container is `/tv`; Radarr's library root folder is `/movies`.

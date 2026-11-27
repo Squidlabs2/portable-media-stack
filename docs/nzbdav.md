@@ -1,10 +1,16 @@
-# NZBDAV Notes
+# InfiniDysk Notes
 
-NZBDAV is the preferred downloader-style component for this stack. It speaks a SAB-compatible API, so Radarr and Sonarr may still show the download-client implementation/name as `SABnzbd`. That is expected: the endpoint should point at NZBDAV, not the real SABnzbd container.
+InfiniDysk is the preferred downloader-style component for this stack. It is the maintained drop-in successor to NZBDAV and speaks a SAB-compatible API, so Radarr and Sonarr may still show the download-client implementation/name as `SABnzbd`. That is expected: the endpoint should point at InfiniDysk, not the real SABnzbd container.
+
+## Migration compatibility
+
+The Compose service name, `ENABLE_NZBDAV`/`NZBDAV_*` setting names, `/config` directory, internal port `3000`, and existing mounts intentionally remain unchanged. InfiniDysk migrates the existing `/config` database on first startup. Back up the host directory mapped to `/config` before updating an existing deployment; schema migrations can be irreversible. After the first start, verify providers, WebDAV, the SAB-compatible API key, queue/history, and one known-good playback before relying on the migrated library.
+
+For the full existing-stack upgrade and verification checklist, see [InfiniDysk migration](infinidysk-migration.md).
 
 ## Recommended target settings
 
-For an NZBDAV-based install:
+For an InfiniDysk-based install (legacy setting names retained):
 
 ```text
 ENABLE_NZBDAV=true
@@ -15,7 +21,7 @@ TARGET_NZBDAV_COMPLETED_DOWNLOADS_DIR=/downloads/nzbdav-completed
 NZBDAV_COMPLETED_CATEGORIES=movies,tv,audio,software
 ```
 
-NZBDAV stays private. In the recommended Funnel setup, only Seerr is publicly routed at the root HTTPS URL; Radarr, Sonarr, Jellyfin, Prowlarr, and NZBDAV are not public.
+InfiniDysk stays private. In the recommended Funnel setup, only Seerr is publicly routed at the root HTTPS URL; Radarr, Sonarr, Jellyfin, Prowlarr, and InfiniDysk are not public.
 
 ## Volumes and paths
 
@@ -23,9 +29,9 @@ All download-related containers mount the same host downloads directory at `/dow
 
 - Radarr: `/downloads`
 - Sonarr: `/downloads`
-- NZBDAV: `/downloads`
+- InfiniDysk: `/downloads`
 
-NZBDAV completed paths are category subdirectories under `/downloads/nzbdav-completed`, for example:
+InfiniDysk completed paths are category subdirectories under `/downloads/nzbdav-completed`, for example:
 
 ```text
 /downloads/nzbdav-completed/movies
@@ -34,7 +40,7 @@ NZBDAV completed paths are category subdirectories under `/downloads/nzbdav-comp
 
 The host-side path is `${DOWNLOADS_PATH}/nzbdav-completed/<category>`.
 
-`scripts/services/configure-nzbdav-paths.sh` creates these category directories during install/update when `ENABLE_NZBDAV=true`. It refuses completed-download paths outside `/downloads`, because Radarr/Sonarr/NZBDAV must all see the same mounted path.
+`scripts/services/configure-nzbdav-paths.sh` creates these category directories during install/update when `ENABLE_NZBDAV=true`. It refuses completed-download paths outside `/downloads`, because Radarr, Sonarr, and InfiniDysk must all see the same mounted path.
 
 ## Sonarr and Radarr library root folders
 
@@ -52,7 +58,7 @@ Downloads are separate and should remain under `/downloads`.
 After install/update, verify:
 
 ```bash
-# NZBDAV container is running
+# InfiniDysk container is running (legacy service name retained)
 docker ps --format 'table {{.Names}}\t{{.Status}}' | grep nzbdav
 
 # Completed paths exist inside the app containers
